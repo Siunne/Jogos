@@ -32,8 +32,8 @@ class OpenApiConcorrenciaTest {
                     .andReturn()
                     .getResponse()
                     .getContentAsString());
-    assertEquals(30, doc.path("paths").size());
-    assertEquals(39, doc.at("/components/schemas").size());
+    assertEquals(33, doc.path("paths").size());
+    assertEquals(40, doc.at("/components/schemas").size());
     assertEquals(10, doc.path("tags").size());
     for (String path :
         List.of(

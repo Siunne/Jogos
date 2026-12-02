@@ -2,6 +2,8 @@ package br.com.emilly.jogos.api;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.*;
@@ -9,6 +11,8 @@ import io.swagger.v3.core.util.Yaml;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -77,7 +81,8 @@ class OpenApiAutenticacaoTest {
                           boolean publica =
                               o.getKey().equals("get") && p.getKey().equals("/api/health")
                                   || o.getKey().equals("post")
-                                      && p.getKey().equals("/api/autenticacao/login");
+                                      && Set.of("/api/autenticacao/login", "/api/autenticacao/refresh",
+                                          "/api/autenticacao/logout").contains(p.getKey());
                           if (publica) assertTrue(o.getValue().path("security").isEmpty());
                           else {
                             assertTrue(o.getValue().path("security").get(0).has("bearerAuth"));
@@ -88,7 +93,7 @@ class OpenApiAutenticacaoTest {
                                     .asText());
                           }
                         }));
-    assertEquals(44, total[0]);
+    assertEquals(47, total[0]);
   }
 
   @Test
@@ -116,13 +121,66 @@ class OpenApiAutenticacaoTest {
                     .andReturn()
                     .getResponse()
                     .getContentAsByteArray());
-    var e = Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-14-openapi.yaml")));
+    var e = Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-16-openapi.yaml")));
     for (String k : List.of("info", "paths", "components", "tags", "security")) {
       assertEquals(d.path(k), y.path(k));
       assertEquals(d.path(k), e.path(k));
     }
-    assertEquals(30, d.path("paths").size());
-    assertEquals(39, d.at("/components/schemas").size());
+    assertEquals(33, d.path("paths").size());
+    assertEquals(40, d.at("/components/schemas").size());
     assertEquals(10, d.path("tags").size());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"login", "refresh"})
+  void documentaOsDoisCorposReaisDe401ESeusExemplos(String operacao) throws Exception {
+    var documento = doc();
+    String rota = "/api/autenticacao/" + operacao;
+    var midia = documento.path("paths").path(rota).at("/post/responses/401/content/application~1json");
+    var alternativas = midia.at("/schema/anyOf");
+    assertEquals(2, alternativas.size());
+    assertEquals("#/components/schemas/ApiError", alternativas.get(0).path("$ref").asText());
+    assertEquals("#/components/schemas/ErroAutenticacao", alternativas.get(1).path("$ref").asText());
+    var mvcSchema = documento.at(alternativas.get(0).path("$ref").asText().substring(1));
+    var filtroSchema = documento.at(alternativas.get(1).path("$ref").asText().substring(1));
+    String entrada = operacao.equals("login")
+        ? """
+          {"login":"contrato.inexistente","senha":"Senha ficticia de teste"}
+          """
+        : """
+          {"refreshToken":"credencial-invalida"}
+          """;
+    var mapper = new ObjectMapper();
+    var mvcBody = mapper.readTree(mvc.perform(post(rota).contentType("application/json").content(entrada))
+        .andExpect(status().isUnauthorized()).andExpect(header().doesNotExist("WWW-Authenticate"))
+        .andReturn().getResponse().getContentAsByteArray());
+    var filtroBody = mapper.readTree(mvc.perform(post(rota).contentType("application/json").content(entrada)
+        .header("Authorization", "Bearer credencial-invalida"))
+        .andExpect(status().isUnauthorized()).andExpect(header().exists("WWW-Authenticate"))
+        .andReturn().getResponse().getContentAsByteArray());
+
+    assertEquals(6, mvcBody.size());
+    assertEquals(2, filtroBody.size());
+    assertTrue(correspondeAoErro(mvcBody, mvcSchema));
+    assertTrue(correspondeAoErro(filtroBody, filtroSchema));
+    assertFalse(correspondeAoErro(filtroBody, mvcSchema), "O contrato antigo rejeita o corpo do filtro");
+    assertTrue(correspondeAoErro(midia.at("/examples/Erro401/value"), mvcSchema));
+    assertTrue(correspondeAoErro(midia.at("/examples/BearerInvalido/value"), filtroSchema));
+  }
+
+  private boolean correspondeAoErro(JsonNode corpo, JsonNode schema) {
+    if (!corpo.isObject() || !schema.path("required").isArray()) return false;
+    for (var campo : schema.path("required")) {
+      String nome = campo.asText();
+      var valor = corpo.path(nome);
+      boolean compativel = switch (schema.path("properties").path(nome).path("type").asText()) {
+        case "string" -> valor.isTextual();
+        case "integer" -> valor.isIntegralNumber();
+        case "object" -> valor.isObject() && valor.valueStream().allMatch(JsonNode::isTextual);
+        default -> false;
+      };
+      if (!compativel) return false;
+    }
+    return corpo.path("status").asInt() == 401;
   }
 }

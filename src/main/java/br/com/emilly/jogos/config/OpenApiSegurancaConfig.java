@@ -57,7 +57,8 @@ public class OpenApiSegurancaConfig {
                             boolean publica =
                                 method == PathItem.HttpMethod.GET && path.equals("/api/health")
                                     || method == PathItem.HttpMethod.POST
-                                        && path.equals("/api/autenticacao/login");
+                                        && Set.of("/api/autenticacao/login", "/api/autenticacao/refresh",
+                                            "/api/autenticacao/logout").contains(path);
                             if (publica) op.setSecurity(List.of());
                             else {
                               op.setSecurity(
@@ -151,6 +152,35 @@ public class OpenApiSegurancaConfig {
                                                         : Map.of())));
                               }
                             }
+                            if (Set.of("/api/autenticacao/login", "/api/autenticacao/refresh")
+                                .contains(path)) {
+                              op.getResponses().get("200").addHeaderObject("Cache-Control",
+                                  new Header().schema(new StringSchema().example("no-store"))
+                                      .description("Resposta contém credenciais e não deve ser armazenada"));
+                              var resposta = op.getResponses().get("401");
+                              var midia = resposta.getContent().get("application/json");
+                              midia.schema(new ComposedSchema()
+                                  .addAnyOfItem(midia.getSchema())
+                                  .addAnyOfItem(new Schema<>().$ref("#/components/schemas/ErroAutenticacao")));
+                              midia.addExamples("BearerInvalido", exemploBearer());
+                              resposta.addHeaderObject("WWW-Authenticate",
+                                  new Header().schema(new StringSchema())
+                                      .description("Desafio Bearer presente quando o filtro rejeita o token"));
+                            }
+                            if (Set.of("/api/autenticacao/refresh", "/api/autenticacao/logout")
+                                .contains(path)) {
+                              op.getResponses().get("400").getContent().get("application/json")
+                                  .addExamples("Erro400", exemploSessao(
+                                      400, "Bad Request", "JSON inválido ou malformado", path));
+                              var resposta401 = op.getResponses().get("401");
+                              var midia = resposta401.getContent().get("application/json");
+                              if (path.endsWith("/refresh")) {
+                                midia.addExamples("Erro401", exemploSessao(
+                                    401, "Unauthorized", "Refresh token inválido ou expirado", path));
+                              } else {
+                                midia.addExamples("Erro401", exemploBearer());
+                              }
+                            }
                             if (path.startsWith("/api/contas-acesso")) {
                               if (op.getResponses().containsKey("201"))
                                 op.getResponses()
@@ -215,5 +245,15 @@ public class OpenApiSegurancaConfig {
                             }
                           }));
     };
+  }
+
+  private Example exemploBearer() {
+    return new Example().value(Map.of("status", 401,
+        "message", "Autenticação necessária ou credenciais inválidas"));
+  }
+
+  private Example exemploSessao(int status, String error, String mensagem, String path) {
+    return new Example().value(Map.of("timestamp", "2026-11-05T12:00:00",
+        "status", status, "error", error, "message", mensagem, "path", path, "fields", Map.of()));
   }
 }

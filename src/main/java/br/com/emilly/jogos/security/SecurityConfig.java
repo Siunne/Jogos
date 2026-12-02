@@ -9,6 +9,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.context.annotation.*;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -20,6 +21,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
+@EnableConfigurationProperties(RefreshTokenProperties.class)
 public class SecurityConfig {
   @Bean
   org.springframework.security.authentication.AuthenticationManager authenticationManager(
@@ -112,8 +114,12 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.POST,
-                        "/api/autenticacao/login")
+                        "/api/autenticacao/login",
+                        "/api/autenticacao/refresh",
+                        "/api/autenticacao/logout")
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/autenticacao/logout-todos")
+                    .hasAnyRole("OPERADOR", "ADMINISTRADOR")
                     .requestMatchers(HttpMethod.POST, "/api/contas-acesso").hasRole("ADMINISTRADOR")
                     .requestMatchers(HttpMethod.PUT, "/api/contas-acesso/*/perfis",
                         "/api/contas-acesso/*/status", "/api/pessoas/*/status").hasRole("ADMINISTRADOR")

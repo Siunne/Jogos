@@ -20,9 +20,22 @@ function validate(value, inputSchema, label = 'valor', request = false, doc = {}
     ? inputSchema.$ref.slice(2).split('/').reduce((v, key) => v?.[key.replace(/~1/g, '/').replace(/~0/g, '~')], doc)
     : inputSchema;
   assert(schema, 'Referência ausente: ' + label);
-  for (const keyword of ['oneOf', 'anyOf', 'not', 'if', 'contains', 'patternProperties', 'unevaluatedProperties'])
+  for (const keyword of ['oneOf', 'not', 'if', 'contains', 'patternProperties', 'unevaluatedProperties'])
     assert(!Object.hasOwn(schema, keyword), 'Restrição ainda não suportada: ' + keyword);
   if (schema.allOf) schema.allOf.forEach(part => validate(value, part, label, request, doc));
+  if (schema.anyOf) {
+    const alternativas = schema.anyOf.map(part => {
+      try {
+        validate(value, part, label, request, doc);
+        return true;
+      } catch (error) {
+        if (error.code !== 'ERR_ASSERTION' ||
+            error.message.startsWith('Restrição ainda não suportada:')) throw error;
+        return false;
+      }
+    });
+    assert(alternativas.includes(true), label + ': nenhuma alternativa de anyOf corresponde');
+  }
   const types = Array.isArray(schema.type) ? schema.type : schema.type ? [schema.type] : [];
   const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
   if (types.length) assert(types.includes(type) || (type === 'number' && types.includes('integer') && Number.isInteger(value)), label + ': tipo incompatível');

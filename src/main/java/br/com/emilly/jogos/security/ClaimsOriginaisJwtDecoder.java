@@ -6,6 +6,7 @@ import java.text.ParseException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -54,6 +55,9 @@ final class ClaimsOriginaisJwtDecoder implements JwtDecoder {
               JWSObject.parse(token).getPayload().toString(),
               new TypeReference<Map<String, Object>>() {});
       if (original == null || !(original.get("sub") instanceof String)) throw invalid();
+      if (original.containsKey("sid")
+          && (!(original.get("sid") instanceof String sid)
+              || !UUID.fromString(sid).toString().equals(sid))) throw invalid();
       var issued = validateTime(original.get("iat"));
       var expires = validateTime(original.get("exp"));
       var instant = clock.instant();

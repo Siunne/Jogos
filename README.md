@@ -118,3 +118,9 @@ Implementação somente local, sem staging, commit, push ou tag. Use jogos_test.
 ## Aula 15 — Estratégia de testes e cobertura
 
 O [guia da Aula 15](docs/aula-15-testes-cobertura.md) reúne a estratégia, o inventário, o TDD e as evidências. Para executar apenas os testes de domínio da conta no Windows, use `.\mvnw.cmd "-Dtest=ContaAcessoTest" test`. Com o PostgreSQL de teste apontado para `jogos_test`, execute `.\mvnw.cmd clean verify` para rodar a suíte, gerar `target/site/jacoco/index.html` e aplicar o portão de 70% de linhas e 40% de branches. O guia inclui a reprodução da falha controlada do portão.
+
+## Aula 16 — Ciclo de vida dos tokens
+
+Login e refresh emitem um JWT de 30 minutos e um refresh token opaco de uso único. A família possui inatividade de 30 minutos e limite absoluto de 8 horas por padrão. Replay encerra toda a família. Logout local ou global impede novas renovações e o JWT emitido conserva sua validade até `exp`.
+
+Consulte o [guia](docs/aula-16-ciclo-tokens.md), a [decisão arquitetural](docs/aula-16-arquitetura.md), o [contrato OpenAPI](docs/aula-16-openapi.yaml), a [coleção Postman](postman/Jogos-Aula16.postman_collection.json), as [evidências e instruções do laboratório](docs/aula-16-evidencias.md) e a [matriz acadêmica](docs/aula-16-conformidade.md). Execute a suíte e o laboratório com o perfil `test` e o PostgreSQL `jogos_test`.

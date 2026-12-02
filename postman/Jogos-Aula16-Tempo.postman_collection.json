@@ -1,0 +1,340 @@
+{
+  "info": {
+    "name": "Jogos — Aula 16 — Limites temporais",
+    "description": "Execute em jogos_test com REFRESH_TOKEN_IDLE_TIMEOUT=PT8S e REFRESH_TOKEN_ABSOLUTE_EXPIRATION=PT18S.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18080"
+    },
+    {
+      "key": "adminLogin",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "16-T01 Login para medir inatividade",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Limite absoluto configurado no laboratório', () => {",
+              "  const restante = Date.parse(b.refreshTokenExpiresAt) - Date.now();",
+              "  pm.expect(restante > 15000 && restante <= 19000).to.be.true;",
+              "});",
+              "if (pm.response.code === 200) pm.variables.set('par', JSON.stringify(b));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"{{adminLogin}}\",\"senha\":\"{{adminPassword}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T02 Refresh depois da inatividade",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const par = JSON.parse(pm.variables.get('par'));",
+              "pm.variables.set('credencial', par.refreshToken);",
+              "const alvo = Date.parse(par.refreshTokenExpiresAt) - 18000 + 8250;",
+              "const demora = Math.max(0, alvo - Date.now());",
+              "if (demora > 0) setTimeout(() => {}, demora);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(401));",
+              "pm.test('Resposta genérica', () => pm.expect(pm.response.json().message).to.eql('Refresh token inválido ou expirado'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{credencial}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T03 Login para medir limite absoluto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Limite absoluto configurado no laboratório', () => {",
+              "  const restante = Date.parse(b.refreshTokenExpiresAt) - Date.now();",
+              "  pm.expect(restante > 15000 && restante <= 19000).to.be.true;",
+              "});",
+              "if (pm.response.code === 200) pm.variables.set('par', JSON.stringify(b));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"{{adminLogin}}\",\"senha\":\"{{adminPassword}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T04 Rotação aos cinco segundos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const par = JSON.parse(pm.variables.get('par'));",
+              "pm.variables.set('credencial', par.refreshToken);",
+              "const alvo = Date.parse(par.refreshTokenExpiresAt) - 18000 + 5000;",
+              "const demora = Math.max(0, alvo - Date.now());",
+              "if (demora > 0) setTimeout(() => {}, demora);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(200));",
+              "const atual = JSON.parse(pm.variables.get('par'));",
+              "const renovado = pm.response.json();",
+              "pm.test('Prazo absoluto se mantém e as duas credenciais mudam', () => {",
+              "  const trocou = atual.accessToken !== renovado.accessToken && atual.refreshToken !== renovado.refreshToken;",
+              "  pm.expect(trocou && atual.refreshTokenExpiresAt === renovado.refreshTokenExpiresAt).to.be.true;",
+              "});",
+              "if (pm.response.code === 200) pm.variables.set('par', JSON.stringify(renovado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{credencial}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T05 Rotação aos dez segundos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const par = JSON.parse(pm.variables.get('par'));",
+              "pm.variables.set('credencial', par.refreshToken);",
+              "const alvo = Date.parse(par.refreshTokenExpiresAt) - 18000 + 10000;",
+              "const demora = Math.max(0, alvo - Date.now());",
+              "if (demora > 0) setTimeout(() => {}, demora);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(200));",
+              "const atual = JSON.parse(pm.variables.get('par'));",
+              "const renovado = pm.response.json();",
+              "pm.test('Prazo absoluto se mantém e as duas credenciais mudam', () => {",
+              "  const trocou = atual.accessToken !== renovado.accessToken && atual.refreshToken !== renovado.refreshToken;",
+              "  pm.expect(trocou && atual.refreshTokenExpiresAt === renovado.refreshTokenExpiresAt).to.be.true;",
+              "});",
+              "if (pm.response.code === 200) pm.variables.set('par', JSON.stringify(renovado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{credencial}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T06 Rotação aos quinze segundos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const par = JSON.parse(pm.variables.get('par'));",
+              "pm.variables.set('credencial', par.refreshToken);",
+              "const alvo = Date.parse(par.refreshTokenExpiresAt) - 18000 + 15000;",
+              "const demora = Math.max(0, alvo - Date.now());",
+              "if (demora > 0) setTimeout(() => {}, demora);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(200));",
+              "const atual = JSON.parse(pm.variables.get('par'));",
+              "const renovado = pm.response.json();",
+              "pm.test('Prazo absoluto se mantém e as duas credenciais mudam', () => {",
+              "  const trocou = atual.accessToken !== renovado.accessToken && atual.refreshToken !== renovado.refreshToken;",
+              "  pm.expect(trocou && atual.refreshTokenExpiresAt === renovado.refreshTokenExpiresAt).to.be.true;",
+              "});",
+              "if (pm.response.code === 200) pm.variables.set('par', JSON.stringify(renovado));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{credencial}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "16-T07 Refresh depois do limite absoluto",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const par = JSON.parse(pm.variables.get('par'));",
+              "pm.variables.set('credencial', par.refreshToken);",
+              "const alvo = Date.parse(par.refreshTokenExpiresAt) - 18000 + 18250;",
+              "const demora = Math.max(0, alvo - Date.now());",
+              "if (demora > 0) setTimeout(() => {}, demora);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP esperado', () => pm.response.to.have.status(401));",
+              "pm.test('Resposta genérica', () => pm.expect(pm.response.json().message).to.eql('Refresh token inválido ou expirado'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/autenticacao/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{credencial}}\"}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}

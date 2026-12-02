@@ -289,7 +289,8 @@ class JwtSecurityTest {
     assertEquals(login, jwt.getSubject());
     assertEquals(clock.instant(), jwt.getIssuedAt());
     assertEquals(1800, Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()).toSeconds());
-    assertEquals(Set.of("iss", "sub", "iat", "exp", "jti", "perfis"), jwt.getClaims().keySet());
+    assertEquals(Set.of("iss", "sub", "iat", "exp", "jti", "perfis", "sid"), jwt.getClaims().keySet());
+    assertDoesNotThrow(() -> java.util.UUID.fromString(jwt.getClaimAsString("sid")));
     assertEquals(List.of("OPERADOR"), jwt.getClaimAsStringList("perfis"));
     assertEquals("Bearer", body.path("tokenType").asText());
     assertEquals(1800, body.path("expiresIn").asLong());
@@ -537,7 +538,8 @@ class JwtSecurityTest {
     assertFalse(output.getAll().contains(hash));
     assertFalse(properties.toString().contains(properties.secret()));
     assertFalse(new LoginRequest(login, senha).toString().contains(senha));
-    assertFalse(new TokenResponse(t, "Bearer", 1800, clock.instant()).toString().contains(t));
+    assertFalse(new TokenResponse(t, "Bearer", 1800, clock.instant(), t, clock.instant())
+        .toString().contains(t));
   }
 
   @Test

@@ -143,6 +143,9 @@ class OpenApiDocumentationTest {
             "post /api/vendas/{id}/finalizacao",
             "post /api/vendas/{id}/cancelamento",
             "post /api/autenticacao/login",
+            "post /api/autenticacao/refresh",
+            "post /api/autenticacao/logout",
+            "post /api/autenticacao/logout-todos",
             "post /api/contas-acesso",
             "put /api/contas-acesso/{id}/perfis",
             "put /api/contas-acesso/{id}/status",
@@ -264,8 +267,12 @@ class OpenApiDocumentationTest {
             (path, op) -> {
               var codigos =
                   new HashSet<>(
-                      path.equals("post /api/autenticacao/login")
+                      Set.of("post /api/autenticacao/login", "post /api/autenticacao/refresh").contains(path)
                           ? Set.of("200", "400", "401")
+                          : path.equals("post /api/autenticacao/logout")
+                              ? Set.of("204", "400", "401")
+                          : path.equals("post /api/autenticacao/logout-todos")
+                              ? Set.of("204", "401")
                           : path.equals("post /api/contas-acesso")
                               ? Set.of("201", "400", "404", "409")
                               : path.equals("get /api/contas-acesso/me")
@@ -286,9 +293,16 @@ class OpenApiDocumentationTest {
                       response -> {
                         var value = response.getValue();
                         if (Integer.parseInt(response.getKey()) >= 400) {
+                          if (response.getKey().equals("401") && Set.of(
+                              "post /api/autenticacao/login", "post /api/autenticacao/refresh").contains(path)) {
+                            var alternativas = value.at("/content/application~1json/schema/anyOf");
+                            assertEquals(2, alternativas.size(), path);
+                            assertEquals("#/components/schemas/ApiError", alternativas.get(0).path("$ref").asText(), path);
+                            assertEquals("#/components/schemas/ErroAutenticacao", alternativas.get(1).path("$ref").asText(), path);
+                            return;
+                          }
                           assertEquals(
                               response.getKey().equals("401")
-                                      && !path.contains("/autenticacao/login")
                                   ? "#/components/schemas/ErroAutenticacao"
                                   : response.getKey().equals("403") ? "#/components/schemas/ErroAutorizacao"
                                       : "#/components/schemas/ApiError",
@@ -561,7 +575,8 @@ class OpenApiDocumentationTest {
                             assertEquals("Acesso negado", example.path("message").asText());
                             return;
                           }
-                          if (code == 401 && !path.contains("/autenticacao/login")) {
+                          if (code == 401 && !Set.of("post /api/autenticacao/login",
+                              "post /api/autenticacao/refresh").contains(path)) {
                             assertEquals(Set.of("status", "message"), chaves(example));
                             assertEquals(
                                 "Autenticação necessária ou credenciais inválidas",
@@ -653,6 +668,7 @@ class OpenApiDocumentationTest {
               "{\"codigo\":\"TESTE\",\"nome\":\"\",\"unidadesDisponiveis\":10,\"preco\":1,\"estoqueMinimo\":1,\"generoId\":1}";
         else if (id.equals("alterarJogo"))
           payload = "{\"nome\":\"\",\"preco\":1,\"estoqueMinimo\":1,\"generoId\":1}";
+        else if (id.equals("renovarTokens") || id.equals("encerrarSessao")) payload = "{";
         else payload = "{\"nome\":\"\"}";
         req.content(payload);
       }
@@ -699,7 +715,7 @@ class OpenApiDocumentationTest {
   void contratoExportadoEReproduzivelETodasAsReferenciasResolvem() throws Exception {
     var doc = documento();
     var exportado =
-        Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-14-openapi.yaml")));
+        Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-16-openapi.yaml")));
     // A URL de servidor depende da porta usada na captura; o contrato não depende dela.
     for (String part : List.of("openapi", "info", "paths", "components", "tags", "externalDocs")) {
       assertEquals(doc.path(part), exportado.path(part), part);

@@ -408,7 +408,8 @@ class AutorizacaoTest {
         operacoes++;
         String path = rota.getKey();
         String verbo = metodo.getKey();
-        boolean publica = path.equals("/api/health") || path.equals("/api/autenticacao/login");
+        boolean publica = Set.of("/api/health", "/api/autenticacao/login",
+            "/api/autenticacao/refresh", "/api/autenticacao/logout").contains(path);
         boolean administrativa = verbo.equals("delete")
             || verbo.equals("post") && path.equals("/api/contas-acesso")
             || verbo.equals("put") && Set.of("/api/contas-acesso/{id}/perfis",
@@ -430,13 +431,15 @@ class AutorizacaoTest {
             assertInstanceOf(org.springframework.web.method.HandlerMethod.class,
                 resultado.getHandler(), caso);
             assertTrue(resultado.getResponse().getStatus() < 500, caso);
-            assertNotEquals(401, resultado.getResponse().getStatus(), caso);
+            if (path.equals("/api/autenticacao/refresh"))
+              assertEquals(401, resultado.getResponse().getStatus(), caso);
+            else assertNotEquals(401, resultado.getResponse().getStatus(), caso);
             assertNotEquals(403, resultado.getResponse().getStatus(), caso);
           }
         }
       }
     }
-    assertEquals(44, operacoes);
+    assertEquals(47, operacoes);
   }
   private boolean executar(CyclicBarrier barreira, Identidade ator, Runnable acao) throws Exception {
     barreira.await(5, TimeUnit.SECONDS);

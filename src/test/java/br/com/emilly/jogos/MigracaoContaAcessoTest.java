@@ -65,15 +65,18 @@ class MigracaoContaAcessoTest {
       s.execute("CREATE SCHEMA " + schema);
       c.setSchema(schema);
       try {
+        var liquibase = lb(c, schema, "db/changelog/db.changelog-master.yaml");
         if (incremental) {
           lb(c, schema, "db/changelog/db.changelog-ate-005.yaml")
               .update(new Contexts(), new LabelExpression());
           assertEquals(42, scalar(s, "SELECT count(*) FROM databasechangelog"));
+          liquibase.update(7, new Contexts(), new LabelExpression());
+          assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog"));
         }
-        var liquibase = lb(c, schema, "db/changelog/db.changelog-master.yaml");
         liquibase.update(new Contexts(), new LabelExpression());
         c.setAutoCommit(true);
-        assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog"));
+        assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog WHERE id NOT LIKE '007-%'"));
+        assertEquals(51, scalar(s, "SELECT count(*) FROM databasechangelog"));
         assertEquals(7, scalar(s, "SELECT count(*) FROM databasechangelog WHERE id LIKE '006-%'"));
         long p1 = pessoa(c), p2 = pessoa(c);
         String h = encoder.encode("Ficticia-" + UUID.randomUUID());
@@ -142,8 +145,12 @@ class MigracaoContaAcessoTest {
             "23503",
             "fk_conta_acesso_perfil");
         falha(s, "DELETE FROM pessoa WHERE id=" + p1, "23503", "fk_conta_acesso_pessoa");
+        verificarSessao(s, schema, id);
         s.execute("DELETE FROM conta_acesso WHERE id=" + id);
         assertEquals(0, scalar(s, "SELECT count(*) FROM conta_acesso_perfil"));
+        assertEquals(0, scalar(s, "SELECT count(*) FROM sessao_refresh_token"));
+        liquibase.rollback(2, new Contexts(), new LabelExpression());
+        assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog"));
         liquibase.rollback(7, new Contexts(), new LabelExpression());
         assertEquals(42, scalar(s, "SELECT count(*) FROM databasechangelog"));
         assertEquals(2, scalar(s, "SELECT count(*) FROM pessoa"));
@@ -163,6 +170,29 @@ class MigracaoContaAcessoTest {
         s.execute("DROP SCHEMA " + schema + " CASCADE");
       }
     }
+  }
+
+  private void verificarSessao(Statement s, String schema, long id) throws Exception {
+    assertEquals(2, scalar(s, "SELECT count(*) FROM pg_indexes WHERE schemaname='" + schema
+        + "' AND indexname IN ('ix_sessao_refresh_token_familia','ix_sessao_refresh_token_conta')"));
+    String inserir = """
+        INSERT INTO sessao_refresh_token(conta_acesso_id, familia_id, token_hash, criada_em,
+          ultima_atividade_em, expira_em)
+        VALUES (%d, gen_random_uuid(), %s, now(), now(), %s)
+        """;
+    String valido = inserir.formatted(id, "repeat('a',64)", "now() + interval '8 hours'");
+    s.execute(valido);
+    falha(s, valido, "23505", "uk_sessao_refresh_token_hash");
+    falha(s, inserir.formatted(Long.MAX_VALUE, "repeat('b',64)", "now() + interval '8 hours'"),
+        "23503", "fk_sessao_refresh_token_conta");
+    falha(s, inserir.formatted(id, "'curto'", "now() + interval '8 hours'"),
+        "23514", "ck_sessao_refresh_token_hash");
+    falha(s, inserir.formatted(id, "repeat('b',64)", "now()"),
+        "23514", "ck_sessao_refresh_token_expiracao");
+    falha(s, "UPDATE sessao_refresh_token SET revogada_em=now(), motivo_revogacao='INVALIDO'",
+        "23514", "ck_sessao_refresh_token_motivo");
+    falha(s, "UPDATE sessao_refresh_token SET revogada_em=now()",
+        "23514", "ck_sessao_refresh_token_motivo");
   }
 
   @Test

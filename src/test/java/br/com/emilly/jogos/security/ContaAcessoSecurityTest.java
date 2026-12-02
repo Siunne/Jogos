@@ -381,7 +381,8 @@ class ContaAcessoSecurityTest {
                           if (!Set.of("get", "post", "put", "delete").contains(metodo)) return;
                           if (metodo.equals("get") && p.equals("/api/health")
                               || metodo.equals("post")
-                                  && p.equals("/api/autenticacao/login")) return;
+                                  && Set.of("/api/autenticacao/login", "/api/autenticacao/refresh",
+                                      "/api/autenticacao/logout").contains(p)) return;
                           try {
                             mvc.perform(
                                     request(
@@ -395,7 +396,7 @@ class ContaAcessoSecurityTest {
                                 "Rota protegida falhou: " + metodo + " " + p, e);
                           }
                         }));
-    assertEquals(42, count[0]);
+    assertEquals(43, count[0]);
   }
 
   @Test

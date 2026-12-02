@@ -14,6 +14,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+  @ExceptionHandler(RefreshTokenInvalidoException.class)
+  public ResponseEntity<ApiError> tratarRefreshToken(HttpServletRequest request,
+      RefreshTokenInvalidoException ex) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(criarErro(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI(), Map.of()));
+  }
+
   @ExceptionHandler(CredenciaisInvalidasException.class)
   public ResponseEntity<ApiError> tratarCredenciais(HttpServletRequest request) {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

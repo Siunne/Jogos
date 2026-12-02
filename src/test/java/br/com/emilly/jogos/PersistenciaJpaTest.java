@@ -51,7 +51,7 @@ class PersistenciaJpaTest {
         (Number)
             entityManager
                 .createNativeQuery(
-                    "SELECT COUNT(*) FROM databasechangelog WHERE id NOT LIKE '005-%' AND id NOT LIKE '006-%'")
+                    "SELECT COUNT(*) FROM databasechangelog WHERE id NOT LIKE '005-%' AND id NOT LIKE '006-%' AND id NOT LIKE '007-%'")
                 .getSingleResult();
 
     org.junit.jupiter.api.Assertions.assertEquals(18L, quantidade.longValue());
@@ -61,6 +61,14 @@ class PersistenciaJpaTest {
                 .createNativeQuery("SELECT COUNT(*) FROM databasechangelog WHERE id LIKE '005-%'")
                 .getSingleResult();
     org.junit.jupiter.api.Assertions.assertEquals(24L, novos.longValue());
+  }
+
+  @Test
+  void deveRegistrarMigracaoDeSessoes() {
+    assertEquals(51L, ((Number) entityManager.createNativeQuery(
+        "SELECT COUNT(*) FROM databasechangelog").getSingleResult()).longValue());
+    assertEquals(2L, ((Number) entityManager.createNativeQuery(
+        "SELECT COUNT(*) FROM databasechangelog WHERE id LIKE '007-%'").getSingleResult()).longValue());
   }
 
   @Test

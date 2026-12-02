@@ -50,6 +50,9 @@ public class ContaAcessoService {
   @PreAuthorize("hasRole('ADMINISTRADOR')")
   public ContaAcessoResponse alterarPerfis(Long id, Set<PerfilAcesso> perfis) {
     administracao.serializar();
+    // Alterar somente a coleção de perfis não produz UPDATE na linha da conta.
+    // Adquirir o mesmo lock que login e refresh antes de ler ou alterar os perfis.
+    if (id != null && id > 0) repository.bloquearId(id);
     var conta = buscar(id);
     if (perfis == null || !perfis.contains(PerfilAcesso.ADMINISTRADOR))
       administracao.exigirOutraConta(conta);
