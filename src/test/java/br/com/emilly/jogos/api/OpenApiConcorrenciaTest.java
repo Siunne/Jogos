@@ -32,9 +32,9 @@ class OpenApiConcorrenciaTest {
                     .andReturn()
                     .getResponse()
                     .getContentAsString());
-    assertEquals(33, doc.path("paths").size());
-    assertEquals(40, doc.at("/components/schemas").size());
-    assertEquals(10, doc.path("tags").size());
+    assertEquals(34, doc.path("paths").size());
+    assertEquals(42, doc.at("/components/schemas").size());
+    assertEquals(11, doc.path("tags").size());
     for (String path :
         List.of(
             "/api/vendas/{id}/finalizacao",

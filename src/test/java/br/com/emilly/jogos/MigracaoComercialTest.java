@@ -1,6 +1,7 @@
 package br.com.emilly.jogos;
 
 import static org.junit.jupiter.api.Assertions.*;
+import br.com.emilly.jogos.support.SchemaTemporario;
 
 import java.sql.*;
 import java.util.*;
@@ -47,10 +48,8 @@ class MigracaoComercialTest {
     String schema = "aula10_" + UUID.randomUUID().toString().replace("-", "");
     try (var c = source.getConnection();
         var s = c.createStatement()) {
-      assertTrue(c.getMetaData().getURL().split("\\?")[0].endsWith("/jogos_test"));
-      s.execute("CREATE SCHEMA " + schema);
-      c.setSchema(schema);
-      try {
+      try (var temporario = new SchemaTemporario(source, c, schema)) {
+        temporario.preparar();
         if (incremental) {
           aplicar(c, schema, "db/changelog/db.changelog-ate-004.yaml");
           s.execute(
@@ -106,14 +105,65 @@ class MigracaoComercialTest {
         if (incremental)
           assertEquals(1, contar(s, "SELECT count(*) FROM fornecedor WHERE cnpj='00000000000000'"));
         verificacao.executar(s);
-      } finally {
-        if (!c.getAutoCommit()) {
-          c.rollback();
-          c.setAutoCommit(true);
-        }
-        c.setSchema("public");
-        s.execute("DROP SCHEMA " + schema + " CASCADE");
       }
+    }
+  }
+
+  @Test
+  void restauraERemoveSchemaMesmoSePreparacaoFalharDepoisDaTroca() throws Exception {
+    String schema = "aula10_" + UUID.randomUUID().toString().replace("-", "");
+    SQLException original = new SQLException("Falha sintética na seleção do esquema");
+    try (var c = source.getConnection(); var s = c.createStatement()) {
+      String anterior = c.getSchema();
+      Connection controlada = org.mockito.Mockito.mock(Connection.class,
+          org.mockito.AdditionalAnswers.delegatesTo(c));
+      org.mockito.Mockito.doAnswer(invocacao -> {
+        c.setSchema(schema);
+        throw original;
+      }).when(controlada).setSchema(schema);
+      assertSame(original, assertThrows(SQLException.class, () -> {
+        try (var temporario = new SchemaTemporario(source, controlada, schema)) {
+          temporario.preparar();
+        }
+      }));
+      assertEquals(anterior, c.getSchema());
+      assertEquals(0, contar(s, "SELECT count(*) FROM pg_namespace WHERE nspname='" + schema + "'"));
+    }
+  }
+
+  @Test
+  void tentativaDeCriarSchemaExistenteNaoRemoveOEsquemaDeOutraExecucao() throws Exception {
+    String schema = "aula10_" + UUID.randomUUID().toString().replace("-", "");
+    try (var c = source.getConnection(); var s = c.createStatement();
+        var dono = new SchemaTemporario(source, c, schema)) {
+      dono.preparar();
+      var falha = assertThrows(SQLException.class, () -> {
+        try (var tentativa = new SchemaTemporario(source, c, schema)) {
+          tentativa.preparar();
+        }
+      });
+      assertEquals("42P06", falha.getSQLState());
+      assertEquals(schema, c.getSchema());
+      assertEquals(1, contar(s, "SELECT count(*) FROM pg_namespace WHERE nspname='" + schema + "'"));
+    }
+  }
+
+  @Test
+  void restauraConexaoAposErroSqlEmTransacaoAberta() throws Exception {
+    String schema = "aula10_" + UUID.randomUUID().toString().replace("-", "");
+    try (var c = source.getConnection(); var s = c.createStatement()) {
+      String anterior = c.getSchema();
+      var falha = assertThrows(SQLException.class, () -> {
+        try (var temporario = new SchemaTemporario(source, c, schema)) {
+          temporario.preparar();
+          c.setAutoCommit(false);
+          s.execute("SELECT 1 / 0");
+        }
+      });
+      assertEquals("22012", falha.getSQLState());
+      assertTrue(c.getAutoCommit());
+      assertEquals(anterior, c.getSchema());
+      assertEquals(0, contar(s, "SELECT count(*) FROM pg_namespace WHERE nspname='" + schema + "'"));
     }
   }
 

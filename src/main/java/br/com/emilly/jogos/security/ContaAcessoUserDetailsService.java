@@ -15,7 +15,7 @@ public class ContaAcessoUserDetailsService implements UserDetailsService {
   }
 
   @Override
-  @Transactional(readOnly = true)
+  @Transactional(readOnly = true, noRollbackFor = UsernameNotFoundException.class)
   public UserDetails loadUserByUsername(String login) {
     final String normalizado;
     try {

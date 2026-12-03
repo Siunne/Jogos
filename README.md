@@ -124,3 +124,11 @@ O [guia da Aula 15](docs/aula-15-testes-cobertura.md) reúne a estratégia, o in
 Login e refresh emitem um JWT de 30 minutos e um refresh token opaco de uso único. A família possui inatividade de 30 minutos e limite absoluto de 8 horas por padrão. Replay encerra toda a família. Logout local ou global impede novas renovações e o JWT emitido conserva sua validade até `exp`.
 
 Consulte o [guia](docs/aula-16-ciclo-tokens.md), a [decisão arquitetural](docs/aula-16-arquitetura.md), o [contrato OpenAPI](docs/aula-16-openapi.yaml), a [coleção Postman](postman/Jogos-Aula16.postman_collection.json), as [evidências e instruções do laboratório](docs/aula-16-evidencias.md) e a [matriz acadêmica](docs/aula-16-conformidade.md). Execute a suíte e o laboratório com o perfil `test` e o PostgreSQL `jogos_test`.
+
+## Aula 17 — Auditoria e proteção da autenticação
+
+O login usa contenção configurável por identificador no PostgreSQL. Eventos estruturados registram login, alterações de conta, refresh e logout. A consulta `GET /api/auditoria-seguranca` exige ADMINISTRADOR e aceita paginação e filtro por tipo.
+
+As instruções de configuração, migração e reprodução estão no [guia da Aula 17](docs/aula-17-auditoria-seguranca.md). Consulte também o [modelo de ameaças](docs/aula-17-modelo-ameacas.md) e a [coleção Postman](postman/Jogos-Aula17.postman_collection.json).
+
+A validação após as correções da auditoria registrou 494 testes Maven, 38 testes Node, 39 requisições Newman com 76 verificações e portão JaCoCo aprovado. [Evidências](docs/aula-17-evidencias.md) · [Matriz de conformidade](docs/aula-17-conformidade.md) · [Inventário](docs/aula-17-inventario.md)

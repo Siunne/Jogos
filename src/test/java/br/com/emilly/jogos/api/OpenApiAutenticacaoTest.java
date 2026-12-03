@@ -93,7 +93,7 @@ class OpenApiAutenticacaoTest {
                                     .asText());
                           }
                         }));
-    assertEquals(47, total[0]);
+    assertEquals(48, total[0]);
   }
 
   @Test
@@ -121,14 +121,14 @@ class OpenApiAutenticacaoTest {
                     .andReturn()
                     .getResponse()
                     .getContentAsByteArray());
-    var e = Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-16-openapi.yaml")));
+    var e = Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-17-openapi.yaml")));
     for (String k : List.of("info", "paths", "components", "tags", "security")) {
       assertEquals(d.path(k), y.path(k));
       assertEquals(d.path(k), e.path(k));
     }
-    assertEquals(33, d.path("paths").size());
-    assertEquals(40, d.at("/components/schemas").size());
-    assertEquals(10, d.path("tags").size());
+    assertEquals(34, d.path("paths").size());
+    assertEquals(42, d.at("/components/schemas").size());
+    assertEquals(11, d.path("tags").size());
   }
 
   @ParameterizedTest

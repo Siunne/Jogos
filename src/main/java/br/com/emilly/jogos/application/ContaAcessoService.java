@@ -7,6 +7,7 @@ import br.com.emilly.jogos.mapper.ContaAcessoMapper;
 import br.com.emilly.jogos.repository.ContaAcessoRepository;
 import java.util.Set;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,17 +20,20 @@ public class ContaAcessoService {
   private final PasswordEncoder encoder;
   private final ContaAcessoMapper mapper;
   private final AdministracaoContas administracao;
+  private final AuditoriaSegurancaService auditoria;
 
   public ContaAcessoService(
       ContaAcessoRepository repository,
       PessoaService pessoas,
       PasswordEncoder encoder,
-      ContaAcessoMapper mapper, AdministracaoContas administracao) {
+      ContaAcessoMapper mapper, AdministracaoContas administracao,
+      AuditoriaSegurancaService auditoria) {
     this.repository = repository;
     this.pessoas = pessoas;
     this.encoder = encoder;
     this.mapper = mapper;
     this.administracao = administracao;
+    this.auditoria = auditoria;
   }
 
   @Transactional
@@ -43,7 +47,9 @@ public class ContaAcessoService {
     if (repository.existsByPessoaId(pessoaId))
       throw new RecursoDuplicadoException("Pessoa já possui conta de acesso");
     var conta = new ContaAcesso(pessoas.buscar(pessoaId), normalizado, encoder.encode(senha));
-    return mapper.toResponse(repository.saveAndFlush(conta));
+    repository.saveAndFlush(conta);
+    auditar(TipoEventoSeguranca.CONTA_CRIADA, conta.getId());
+    return mapper.toResponse(conta);
   }
 
   @Transactional
@@ -56,7 +62,10 @@ public class ContaAcessoService {
     var conta = buscar(id);
     if (perfis == null || !perfis.contains(PerfilAcesso.ADMINISTRADOR))
       administracao.exigirOutraConta(conta);
+    var perfisAnteriores = Set.copyOf(conta.getPerfis());
     conta.substituirPerfis(perfis);
+    if (!perfisAnteriores.equals(conta.getPerfis()))
+      auditar(TipoEventoSeguranca.PERFIS_ALTERADOS, id);
     return mapper.toResponse(conta);
   }
 
@@ -65,13 +74,17 @@ public class ContaAcessoService {
   public ContaAcessoResponse alterarStatus(Long id, StatusContaAcesso status) {
     if (status == null) throw new IllegalArgumentException("Status obrigatório");
     administracao.serializar();
+    if (id != null && id > 0) repository.bloquearId(id);
     var conta = buscar(id);
+    var statusAnterior = conta.getStatus();
     if (status == StatusContaAcesso.BLOQUEADA) {
       administracao.exigirOutraConta(conta);
       conta.bloquear();
     } else {
       conta.ativar();
     }
+    if (statusAnterior != conta.getStatus())
+      auditar(TipoEventoSeguranca.STATUS_ALTERADO, id);
     return mapper.toResponse(conta);
   }
 
@@ -96,11 +109,20 @@ public class ContaAcessoService {
     administracao.serializar();
     PoliticaSenha.validar(atual);
     PoliticaSenha.validar(nova);
+    repository.buscarIdPorLogin(ContaAcesso.normalizarLogin(login)).ifPresent(repository::bloquearId);
     var conta = buscar(login);
     if (!encoder.matches(atual, conta.getSenhaHash()))
       throw new IllegalArgumentException("Senha atual inválida");
     if (encoder.matches(nova, conta.getSenhaHash()))
       throw new IllegalArgumentException("Nova senha deve ser diferente");
     conta.alterarSenha(encoder.encode(nova));
+    auditoria.registrar(TipoEventoSeguranca.SENHA_ALTERADA, conta.getId(), conta.getId(), null);
+  }
+
+  private void auditar(TipoEventoSeguranca tipo, Long alvo) {
+    var autenticacao = SecurityContextHolder.getContext().getAuthentication();
+    Long ator = autenticacao == null ? null
+        : repository.buscarIdPorLogin(autenticacao.getName()).orElse(null);
+    auditoria.registrar(tipo, ator, alvo, null);
   }
 }

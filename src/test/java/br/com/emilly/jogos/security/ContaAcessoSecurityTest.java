@@ -396,7 +396,7 @@ class ContaAcessoSecurityTest {
                                 "Rota protegida falhou: " + metodo + " " + p, e);
                           }
                         }));
-    assertEquals(43, count[0]);
+    assertEquals(44, count[0]);
   }
 
   @Test

@@ -1,10 +1,20 @@
-# Inventário local — Aula 16
+# Inventário — Aula 16
+
+## Marco publicado
+
+Em 03/12/2026, antes do encerramento documental, o HEAD de `main`, a referência local `origin/main` e a `main` consultada diretamente no GitHub apontavam para `c1675ba8f0124b6cee8568f294a310d3d8eb93f1`, commit de 02/12/2026. A árvore de trabalho e o staging estavam limpos, com zero commits à frente ou atrás. [Commit publicado](https://github.com/Siunne/Jogos/commit/c1675ba8f0124b6cee8568f294a310d3d8eb93f1) · [Branch main](https://github.com/Siunne/Jogos/tree/main)
+
+A tag anotada `aula-16-refresh-token` foi confirmada localmente e no GitHub. Em ambos, o objeto `cc5cd72c61ffcd964768d77a5bac03b59636df7a` aponta para o commit publicado. [Tag no GitHub](https://github.com/Siunne/Jogos/tree/aula-16-refresh-token)
+
+O commit publicou os 49 arquivos listados abaixo. A Aula 16 foi concluída tecnicamente em 02/12/2026 com 450 testes Maven e 35 testes Node aprovados, Newman padrão e temporal aprovados e portão JaCoCo aprovado. [Evidências da validação final](aula-16-evidencias.md)
+
+## Registro histórico anterior à publicação
 
 O inventário contém 25 arquivos modificados e 24 novos, 49 candidatos. A branch é `main` e o HEAD continua no commit `c3a1b4d6844c5c9266e209eb69580ccb647de1c7`. A tag de partida `aula-15-testes-cobertura` e `origin/main` apontam para o mesmo commit. O staging está vazio. `.env` e `target` permanecem ignorados. Os changelogs 001–006, o POM e as coleções e documentos históricos mantêm a versão de partida.
 
 O validador compartilhado passou a integrar os candidatos para reconhecer o `anyOf` usado por Newman. Dos candidatos anteriores, a rodada final alterou a configuração e o controller OpenAPI, os testes `OpenApiAutenticacaoTest`, `OpenApiDocumentationTest` e `CicloTokenApiTest`, o script `aula16-ciclo-tokens.test.cjs` e os documentos de ciclo, concorrência, conformidade, evidências, inventário e snapshot.
 
-## Modificados
+### Modificados
 
 - `.env.example`
 - `README.md`
@@ -32,7 +42,7 @@ O validador compartilhado passou a integrar os candidatos para reconhecer o `any
 - `src/test/java/br/com/emilly/jogos/security/ContaAcessoSecurityTest.java`
 - `src/test/java/br/com/emilly/jogos/security/JwtSecurityTest.java`
 
-## Novos
+### Novos
 
 - `docs/aula-16-arquitetura.md`
 - `docs/aula-16-ciclo-tokens.md`

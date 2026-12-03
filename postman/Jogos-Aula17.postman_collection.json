@@ -1,0 +1,1702 @@
+{
+  "info": {
+    "name": "Jogos – Aula 17",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "senhaTeste",
+      "value": "Ficticia-Teste-Aula17!"
+    },
+    {
+      "key": "senhaNova",
+      "value": "Ficticia-Nova-Aula17!"
+    }
+  ],
+  "item": [
+    {
+      "name": "17-01 Login administrativo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"{{adminLogin}}\",\"senha\":\"{{adminPassword}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('adminToken', corpo.accessToken);",
+              "pm.collectionVariables.set('adminRefresh', corpo.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-02 Criar Pessoa operador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nome\":\"Pessoa fictícia operador\",\"email\":\"operador@example.invalid\",\"cpf\":\"52998224725\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/pessoas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pessoas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorPessoa', corpo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-03 Criar conta operador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"pessoaId\":{{operadorPessoa}},\"login\":\"operador.aula17\",\"senha\":\"{{senhaTeste}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorId', corpo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-04 Criar Pessoa descartavel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nome\":\"Pessoa fictícia descartavel\",\"email\":\"descartavel@example.invalid\",\"cpf\":\"11144477735\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/pessoas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "pessoas"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('descartavelPessoa', corpo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-05 Criar conta descartavel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"pessoaId\":{{descartavelPessoa}},\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaTeste}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('descartavelId', corpo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-06 Login operador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"operador.aula17\",\"senha\":\"{{senhaTeste}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorToken', corpo.accessToken);",
+              "pm.collectionVariables.set('operadorRefresh', corpo.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-07 Consulta anônima",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-08 Consulta por operador",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operadorToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-09 Alterar senha",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operadorToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"senhaAtual\":\"{{senhaTeste}}\",\"novaSenha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso/me/senha",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso",
+            "me",
+            "senha"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-10 Alterar perfis",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"perfis\":[\"OPERADOR\",\"ADMINISTRADOR\"]}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso/{{descartavelId}}/perfis",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso",
+            "{{descartavelId}}",
+            "perfis"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-11 Alterar status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"BLOQUEADA\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso/{{descartavelId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso",
+            "{{descartavelId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-12 Reativar descartável",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"ATIVA\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contas-acesso/{{descartavelId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "contas-acesso",
+            "{{descartavelId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-13 Renovação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{operadorRefresh}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "refresh"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('usado', pm.collectionVariables.get('operadorRefresh'));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorToken', corpo.accessToken);",
+              "pm.collectionVariables.set('operadorRefresh', corpo.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-14 Replay",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{usado}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "refresh"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-15 Novo login operador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"operador.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorToken', corpo.accessToken);",
+              "pm.collectionVariables.set('operadorRefresh', corpo.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-16 Logout local",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{operadorRefresh}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "logout"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-17 Logout repetido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{operadorRefresh}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "logout"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-18 Novo login operador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"operador.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.collectionVariables.set('operadorToken', corpo.accessToken);",
+              "pm.collectionVariables.set('operadorRefresh', corpo.refreshToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-19 Logout global",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{operadorToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/logout-todos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "logout-todos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-20 Identificador desconhecido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"desconhecido.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-21 Falha 1 da conta descartável",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-22 Falha 2 da conta descartável",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-23 Falha 3 da conta descartável",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-24 Falha 4 da conta descartável",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-25 Falha 5 da conta descartável",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaNova}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17-26 Senha correta durante bloqueio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"login\":\"descartavel.aula17\",\"senha\":\"{{senhaTeste}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/autenticacao/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "autenticacao",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "const corpo = pm.response.json();",
+              "pm.test('Mensagem genérica', () => pm.expect(corpo.message).to.eql('Login ou senha inválidos'));",
+              "pm.test('Sem cabeçalho de bloqueio', () => pm.expect(pm.response.headers.has('Retry-After')).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta LOGIN_FALHA",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGIN_FALHA&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "LOGIN_FALHA"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(6); pm.expect(corpo.conteudo).to.have.lengthOf(2); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('LOGIN_FALHA'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta BLOQUEIO_TEMPORARIO_ATIVADO",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=BLOQUEIO_TEMPORARIO_ATIVADO&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "BLOQUEIO_TEMPORARIO_ATIVADO"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('BLOQUEIO_TEMPORARIO_ATIVADO'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta LOGIN_RECUSADO_BLOQUEIO",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGIN_RECUSADO_BLOQUEIO&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "LOGIN_RECUSADO_BLOQUEIO"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('LOGIN_RECUSADO_BLOQUEIO'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta CONTA_CRIADA",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=CONTA_CRIADA&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "CONTA_CRIADA"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(3); pm.expect(corpo.conteudo).to.have.lengthOf(2); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('CONTA_CRIADA'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta SENHA_ALTERADA",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=SENHA_ALTERADA&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "SENHA_ALTERADA"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('SENHA_ALTERADA'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta PERFIS_ALTERADOS",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=PERFIS_ALTERADOS&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "PERFIS_ALTERADOS"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('PERFIS_ALTERADOS'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta STATUS_ALTERADO",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=STATUS_ALTERADO&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "STATUS_ALTERADO"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(2); pm.expect(corpo.conteudo).to.have.lengthOf(2); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('STATUS_ALTERADO'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta REFRESH_SUCESSO",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=REFRESH_SUCESSO&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "REFRESH_SUCESSO"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('REFRESH_SUCESSO'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta REFRESH_FALHA",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=REFRESH_FALHA&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "REFRESH_FALHA"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('REFRESH_FALHA'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta LOGOUT",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGOUT&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "LOGOUT"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('LOGOUT'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Consulta LOGOUT_GLOBAL",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGOUT_GLOBAL&page=0&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "LOGOUT_GLOBAL"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Quantidade e filtro', () => { pm.expect(corpo.totalElementos).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(1); for (const e of corpo.conteudo) pm.expect(e.tipo).to.eql('LOGOUT_GLOBAL'); });",
+              "pm.test('Apenas os campos públicos', () => { for (const e of corpo.conteudo) pm.expect(Object.keys(e).sort()).to.eql(['alvoContaId','atorContaId','enderecoOrigem','id','ocorridoEm','tipo']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Página seguinte de falhas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGIN_FALHA&page=1&size=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "LOGIN_FALHA"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const corpo = pm.response.json();",
+              "pm.test('Página seguinte', () => { pm.expect(corpo.pagina).to.eql(1); pm.expect(corpo.conteudo).to.have.lengthOf(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Paginação inválida",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auditoria-seguranca?size=101",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auditoria-seguranca"
+          ],
+          "query": [
+            {
+              "key": "size",
+              "value": "101"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

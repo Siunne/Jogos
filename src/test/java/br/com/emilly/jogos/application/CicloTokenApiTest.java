@@ -297,6 +297,14 @@ class CicloTokenApiTest {
     assertEquals(1, quantidade(conta));
     assertEquals(0, linhas(r1, "utilizada_em is not null"));
     assertEquals(0, linhas(r1, "revogada_em is not null"));
+    assertEquals(1, jdbc.queryForObject("""
+        select count(*) from evento_seguranca
+        where alvo_conta_id=? and tipo='LOGIN_SUCESSO'
+        """, Integer.class, conta.id()));
+    assertEquals(0, jdbc.queryForObject("""
+        select count(*) from evento_seguranca
+        where alvo_conta_id=? and tipo in ('REFRESH_SUCESSO','REFRESH_FALHA')
+        """, Integer.class, conta.id()));
   }
 
   @Test

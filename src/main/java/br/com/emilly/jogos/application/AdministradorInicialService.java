@@ -13,13 +13,15 @@ class AdministradorInicialService {
   private final ContaAcessoRepository contas;
   private final PessoaService pessoas;
   private final PasswordEncoder encoder;
+  private final AuditoriaSegurancaService auditoria;
 
   AdministradorInicialService(AdministracaoContas administracao, ContaAcessoRepository contas,
-      PessoaService pessoas, PasswordEncoder encoder) {
+      PessoaService pessoas, PasswordEncoder encoder, AuditoriaSegurancaService auditoria) {
     this.administracao = administracao;
     this.contas = contas;
     this.pessoas = pessoas;
     this.encoder = encoder;
+    this.auditoria = auditoria;
   }
 
   @Transactional
@@ -36,6 +38,7 @@ class AdministradorInicialService {
     var conta = new ContaAcesso(pessoa, login, encoder.encode(cfg.password()));
     conta.concederPerfil(PerfilAcesso.ADMINISTRADOR);
     contas.saveAndFlush(conta);
+    auditoria.registrar(TipoEventoSeguranca.CONTA_CRIADA, null, conta.getId(), null);
     return true;
   }
 }

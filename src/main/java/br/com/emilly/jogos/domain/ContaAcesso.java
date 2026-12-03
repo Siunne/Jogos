@@ -66,9 +66,13 @@ public class ContaAcesso {
   }
 
   public void alterarSenha(String hash) {
-    if (hash == null || !HASH_BCRYPT.matcher(hash).matches())
+    if (!hashSenhaValido(hash))
       throw new IllegalArgumentException("Hash de senha inválido");
     senhaHash = hash;
+  }
+
+  public static boolean hashSenhaValido(String hash) {
+    return hash != null && HASH_BCRYPT.matcher(hash).matches();
   }
 
   public boolean podeAutenticar() {

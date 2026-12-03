@@ -173,4 +173,4 @@ $testes = (Get-ChildItem scripts -Filter '*.test.cjs').FullName
 node --test $testes
 ~~~
 
-O [inventário](aula-16-inventario.md) registra os candidatos locais à auditoria.
+O inventário registra o marco publicado e preserva a lista de candidatos da auditoria anterior à publicação. [Inventário e referências do GitHub](aula-16-inventario.md)

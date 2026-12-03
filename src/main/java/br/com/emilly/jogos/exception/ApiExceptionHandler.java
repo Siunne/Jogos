@@ -14,6 +14,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+  @ExceptionHandler(AuditoriaIndisponivelException.class)
+  public ResponseEntity<ApiError> tratarAuditoriaIndisponivel(HttpServletRequest request,
+      AuditoriaIndisponivelException ex) {
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+        .body(criarErro(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request.getRequestURI(), Map.of()));
+  }
+
   @ExceptionHandler(RefreshTokenInvalidoException.class)
   public ResponseEntity<ApiError> tratarRefreshToken(HttpServletRequest request,
       RefreshTokenInvalidoException ex) {
@@ -21,7 +28,7 @@ public class ApiExceptionHandler {
         .body(criarErro(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI(), Map.of()));
   }
 
-  @ExceptionHandler(CredenciaisInvalidasException.class)
+  @ExceptionHandler({CredenciaisInvalidasException.class, FalhaVerificacaoSenhaException.class})
   public ResponseEntity<ApiError> tratarCredenciais(HttpServletRequest request) {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
         .body(

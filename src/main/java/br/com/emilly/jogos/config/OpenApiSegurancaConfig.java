@@ -98,6 +98,8 @@ public class OpenApiSegurancaConfig {
                             }
                             boolean administrativa =
                                 method == PathItem.HttpMethod.DELETE
+                                    || method == PathItem.HttpMethod.GET
+                                        && path.equals("/api/auditoria-seguranca")
                                     || method == PathItem.HttpMethod.POST
                                         && path.equals("/api/contas-acesso")
                                     || method == PathItem.HttpMethod.PUT
@@ -116,6 +118,28 @@ public class OpenApiSegurancaConfig {
                                               .addExamples("Erro403",
                                                   new Example().value(Map.of("status", 403,
                                                       "message", "Acesso negado"))))));
+                            }
+                            if (path.equals("/api/auditoria-seguranca")) {
+                              op.getResponses().get("400").getContent().get("application/json")
+                                  .addExamples("Erro400", exemploSessao(
+                                      400, "Bad Request", "Paginação inválida", path));
+                              op.getResponses().get("200").getContent().get("application/json")
+                                  .addExamples("Eventos", new Example().value(Map.of(
+                                      "conteudo", List.of(Map.of("id", 42, "tipo", "LOGIN_SUCESSO",
+                                          "ocorridoEm", "2026-10-29T18:00:00Z", "atorContaId", 7,
+                                          "alvoContaId", 7, "enderecoOrigem", "192.0.2.4")),
+                                      "pagina", 0, "tamanho", 20, "totalElementos", 1,
+                                      "totalPaginas", 1, "primeira", true, "ultima", true)));
+                            }
+                            if (path.startsWith("/api/autenticacao/")
+                                || (method == PathItem.HttpMethod.POST && path.equals("/api/contas-acesso"))
+                                || (method == PathItem.HttpMethod.PUT && path.startsWith("/api/contas-acesso/"))) {
+                              op.getResponses().addApiResponse("503", new ApiResponse()
+                                  .description("Auditoria indisponível. A ação foi revertida.")
+                                  .content(new Content().addMediaType("application/json", new MediaType()
+                                      .schema(new Schema<>().$ref("#/components/schemas/ApiError"))
+                                      .addExamples("Erro503", exemploSessao(503, "Service Unavailable",
+                                          "Auditoria de segurança indisponível", path.replace("{id}", "1"))))));
                             }
                             if (path.equals("/api/autenticacao/login")) {
                               for (String code : List.of("400", "401")) {

@@ -3,6 +3,7 @@ package br.com.emilly.jogos;
 import static org.junit.jupiter.api.Assertions.*;
 
 import br.com.emilly.jogos.support.DocumentosTeste;
+import br.com.emilly.jogos.support.SchemaTemporario;
 import java.sql.*;
 import java.util.*;
 import javax.sql.DataSource;
@@ -61,10 +62,8 @@ class MigracaoContaAcessoTest {
     String schema = "aula12_" + UUID.randomUUID().toString().replace("-", "");
     try (var c = source.getConnection();
         var s = c.createStatement()) {
-      assertEquals("jogos_test", c.getCatalog());
-      s.execute("CREATE SCHEMA " + schema);
-      c.setSchema(schema);
-      try {
+      try (var temporario = new SchemaTemporario(source, c, schema)) {
+        temporario.preparar();
         var liquibase = lb(c, schema, "db/changelog/db.changelog-master.yaml");
         if (incremental) {
           lb(c, schema, "db/changelog/db.changelog-ate-005.yaml")
@@ -72,12 +71,16 @@ class MigracaoContaAcessoTest {
           assertEquals(42, scalar(s, "SELECT count(*) FROM databasechangelog"));
           liquibase.update(7, new Contexts(), new LabelExpression());
           assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog"));
+          liquibase.update(2, new Contexts(), new LabelExpression());
+          assertEquals(51, scalar(s, "SELECT count(*) FROM databasechangelog"));
         }
+        long anterior = incremental ? pessoa(c) : 0;
         liquibase.update(new Contexts(), new LabelExpression());
         c.setAutoCommit(true);
-        assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog WHERE id NOT LIKE '007-%'"));
-        assertEquals(51, scalar(s, "SELECT count(*) FROM databasechangelog"));
+        assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog WHERE id ~ '^00[1-6]-'"));
+        assertEquals(54, scalar(s, "SELECT count(*) FROM databasechangelog"));
         assertEquals(7, scalar(s, "SELECT count(*) FROM databasechangelog WHERE id LIKE '006-%'"));
+        if (incremental) assertEquals(1, scalar(s, "SELECT count(*) FROM pessoa WHERE id=" + anterior));
         long p1 = pessoa(c), p2 = pessoa(c);
         String h = encoder.encode("Ficticia-" + UUID.randomUUID());
         s.execute(
@@ -146,14 +149,20 @@ class MigracaoContaAcessoTest {
             "fk_conta_acesso_perfil");
         falha(s, "DELETE FROM pessoa WHERE id=" + p1, "23503", "fk_conta_acesso_pessoa");
         verificarSessao(s, schema, id);
+        verificarAuditoria(s, schema, id);
         s.execute("DELETE FROM conta_acesso WHERE id=" + id);
         assertEquals(0, scalar(s, "SELECT count(*) FROM conta_acesso_perfil"));
         assertEquals(0, scalar(s, "SELECT count(*) FROM sessao_refresh_token"));
+        assertEquals(1, scalar(s, "SELECT count(*) FROM evento_seguranca WHERE alvo_conta_id=" + id));
+        liquibase.rollback(3, new Contexts(), new LabelExpression());
+        assertEquals(51, scalar(s, "SELECT count(*) FROM databasechangelog"));
+        assertEquals(0, scalar(s, "SELECT count(*) FROM information_schema.tables WHERE table_schema='"
+            + schema + "' AND table_name IN ('protecao_autenticacao','evento_seguranca')"));
         liquibase.rollback(2, new Contexts(), new LabelExpression());
         assertEquals(49, scalar(s, "SELECT count(*) FROM databasechangelog"));
         liquibase.rollback(7, new Contexts(), new LabelExpression());
         assertEquals(42, scalar(s, "SELECT count(*) FROM databasechangelog"));
-        assertEquals(2, scalar(s, "SELECT count(*) FROM pessoa"));
+        assertEquals(incremental ? 3 : 2, scalar(s, "SELECT count(*) FROM pessoa"));
         assertEquals(
             0,
             scalar(
@@ -161,15 +170,23 @@ class MigracaoContaAcessoTest {
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='"
                     + schema
                     + "' AND table_name IN ('conta_acesso','conta_acesso_perfil')"));
-      } finally {
-        if (!c.getAutoCommit()) {
-          c.rollback();
-          c.setAutoCommit(true);
-        }
-        c.setSchema("public");
-        s.execute("DROP SCHEMA " + schema + " CASCADE");
       }
     }
+  }
+
+  private void verificarAuditoria(Statement s, String schema, long id) throws Exception {
+    assertEquals(2, scalar(s, "SELECT count(*) FROM pg_indexes WHERE schemaname='" + schema
+        + "' AND indexname IN ('ix_evento_seguranca_cronologia','ix_evento_seguranca_tipo_cronologia')"));
+    s.execute("INSERT INTO protecao_autenticacao(chave_login) VALUES(repeat('c',64))");
+    assertEquals("23505", assertThrows(SQLException.class, () ->
+        s.execute("INSERT INTO protecao_autenticacao(chave_login) VALUES(repeat('c',64))")).getSQLState());
+    assertEquals("23514", assertThrows(SQLException.class, () ->
+        s.execute("UPDATE protecao_autenticacao SET falhas_consecutivas=-1")).getSQLState());
+    assertEquals("23514", assertThrows(SQLException.class, () ->
+        s.execute("INSERT INTO protecao_autenticacao(chave_login) VALUES(repeat('G',64))")).getSQLState());
+    assertEquals("23514", assertThrows(SQLException.class, () ->
+        s.execute("INSERT INTO evento_seguranca(tipo,ocorrido_em) VALUES('DESCONHECIDO',now())")).getSQLState());
+    s.execute("INSERT INTO evento_seguranca(tipo,ocorrido_em,alvo_conta_id) VALUES('CONTA_CRIADA',now()," + id + ")");
   }
 
   private void verificarSessao(Statement s, String schema, long id) throws Exception {

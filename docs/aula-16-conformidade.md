@@ -1,16 +1,16 @@
 # Matriz de conformidade — Aula 16
 
-Os IDs e os 45 requisitos são os mesmos do relatório independente. Os estados avaliam a entrega local. A publicação e a avaliação individual dependem de autorização e evidência próprias. [Material oficial](https://github.com/jeffersonarpasserini/suporteos2026/blob/main/docs/16aula/16aula.md) · [Evidências](aula-16-evidencias.md) · [Ordens verificadas](aula-16-concorrencia.md)
+Os 45 identificadores do relatório independente foram preservados. O encerramento de 03/12/2026 reúne a validação técnica de 02/12/2026, a confirmação do marco no GitHub e a verificação local da renderização e da paginação. [Material oficial](https://github.com/jeffersonarpasserini/suporteos2026/blob/main/docs/16aula/16aula.md) · [Evidências](aula-16-evidencias.md) · [Ordens verificadas](aula-16-concorrencia.md) · [Marco publicado](aula-16-inventario.md#marco-publicado)
 
-| Estado | Auditoria | Final |
-|---|---:|---:|
-| ATENDIDO | 38 | 39 |
-| PARCIALMENTE ATENDIDO | 3 | 2 |
-| NÃO ATENDIDO | 1 | 1 |
-| NÃO VERIFICADO | 3 | 3 |
-| Total | 45 | 45 |
+| Estado | Auditoria | Antes da publicação | Encerramento |
+|---|---:|---:|---:|
+| ATENDIDO | 38 | 39 | 42 |
+| PARCIALMENTE ATENDIDO | 3 | 2 | 1 |
+| NÃO ATENDIDO | 1 | 1 | 0 |
+| NÃO VERIFICADO | 3 | 3 | 2 |
+| Total | 45 | 45 | 45 |
 
-| ID | Requisito | Estado anterior | Estado final | Evidência | Limitação |
+| ID | Requisito | Estado na auditoria | Estado no encerramento | Evidência | Limitação |
 |---|---|---|---|---|---|
 | RA01 | Distinguir access e refresh | ATENDIDO | ATENDIDO | Guia e ADR | — |
 | RA02 | Explicar o estado no servidor | ATENDIDO | ATENDIDO | Serviço, repositório e ADR | — |
@@ -53,9 +53,9 @@ Os IDs e os 45 requisitos são os mesmos do relatório independente. Os estados 
 | AC10 | Decisão arquitetural | ATENDIDO | ATENDIDO | Seis decisões registradas na ADR | — |
 | AC11 | Diagramas e coerência com o código | ATENDIDO | ATENDIDO | Revisão da estrutura e das sequências | — |
 | AC12 | Seis perguntas, diagnóstico e referências | ATENDIDO | ATENDIDO | Guia da Aula 16 | — |
-| AC13 | Sete critérios ponderados integralmente satisfeitos | PARCIALMENTE ATENDIDO | PARCIALMENTE ATENDIDO | Rubrica abaixo | O marco Git continua pendente. |
-| AC14 | Commit, tag e publicação do marco | NÃO ATENDIDO | NÃO ATENDIDO | HEAD e staging preservados | Publicação depende de autorização expressa. |
-| AC15 | Renderização Mermaid e paginação impressa | NÃO VERIFICADO | NÃO VERIFICADO | Fontes disponíveis | Nenhuma validação visual atribuída. |
+| AC13 | Sete critérios ponderados integralmente satisfeitos | PARCIALMENTE ATENDIDO | ATENDIDO | Os sete critérios da rubrica abaixo estão atendidos após a confirmação do marco Git. | — |
+| AC14 | Commit, tag e publicação do marco | NÃO ATENDIDO | ATENDIDO | [Commit c1675ba](https://github.com/Siunne/Jogos/commit/c1675ba8f0124b6cee8568f294a310d3d8eb93f1) e [tag anotada](https://github.com/Siunne/Jogos/tree/aula-16-refresh-token) confirmados no GitHub e localmente. | — |
+| AC15 | Renderização Mermaid e paginação impressa | NÃO VERIFICADO | ATENDIDO | Sete diagramas renderizados e inspecionados. ADR exportada em uma página A4. | Verificação local no Chrome com Mermaid 12.4.1 e PDF em Arial 11 pt, margens de 20 mm. |
 | AC16 | Checklist de integridade e reprodução final | ATENDIDO | ATENDIDO | Maven, Newman, Node, hashes e Git | — |
 
 ## Critérios ponderados (§28)
@@ -68,4 +68,6 @@ Os IDs e os 45 requisitos são os mesmos do relatório independente. Os estados 
 | Rotação e reutilização | 20% | ATENDIDO | Uso único, replay e isolamento por família e conta. |
 | Transação e concorrência | 10% | ATENDIDO | Ordens forçadas, espera observada, commit após 401 e rollback sob falha. |
 | Testes | 15% | ATENDIDO | Maven, Newman, Node, fronteiras temporais e JaCoCo. |
-| Documentação e Git | 5% | PARCIALMENTE ATENDIDO | Contrato corrigido, evidências e inventário presentes. Publicação aguarda autorização. |
+| Documentação e Git | 5% | ATENDIDO | Decisão arquitetural, contrato e evidências registrados. Commit e tag anotada confirmados no GitHub. [Inventário](aula-16-inventario.md#marco-publicado) |
+
+Antes da publicação, a confirmação pendente do marco Git mantinha o AC13 e o critério Documentação e Git parcialmente atendidos e o AC14 não atendido. O AC15 permaneceu não verificado até a conferência local no encerramento. Os arquivos-fonte dos diagramas e da decisão arquitetural foram usados diretamente na verificação.

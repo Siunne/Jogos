@@ -51,7 +51,7 @@ class PersistenciaJpaTest {
         (Number)
             entityManager
                 .createNativeQuery(
-                    "SELECT COUNT(*) FROM databasechangelog WHERE id NOT LIKE '005-%' AND id NOT LIKE '006-%' AND id NOT LIKE '007-%'")
+                    "SELECT COUNT(*) FROM databasechangelog WHERE id ~ '^00[1-4]-'")
                 .getSingleResult();
 
     org.junit.jupiter.api.Assertions.assertEquals(18L, quantidade.longValue());
@@ -64,11 +64,13 @@ class PersistenciaJpaTest {
   }
 
   @Test
-  void deveRegistrarMigracaoDeSessoes() {
-    assertEquals(51L, ((Number) entityManager.createNativeQuery(
+  void deveRegistrarMigracoesDeSessoesEAuditoria() {
+    assertEquals(54L, ((Number) entityManager.createNativeQuery(
         "SELECT COUNT(*) FROM databasechangelog").getSingleResult()).longValue());
     assertEquals(2L, ((Number) entityManager.createNativeQuery(
         "SELECT COUNT(*) FROM databasechangelog WHERE id LIKE '007-%'").getSingleResult()).longValue());
+    assertEquals(3L, ((Number) entityManager.createNativeQuery(
+        "SELECT COUNT(*) FROM databasechangelog WHERE id LIKE '008-%'").getSingleResult()).longValue());
   }
 
   @Test

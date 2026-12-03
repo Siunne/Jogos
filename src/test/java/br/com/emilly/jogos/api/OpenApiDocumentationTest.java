@@ -146,6 +146,7 @@ class OpenApiDocumentationTest {
             "post /api/autenticacao/refresh",
             "post /api/autenticacao/logout",
             "post /api/autenticacao/logout-todos",
+            "get /api/auditoria-seguranca",
             "post /api/contas-acesso",
             "put /api/contas-acesso/{id}/perfis",
             "put /api/contas-acesso/{id}/status",
@@ -185,6 +186,7 @@ class OpenApiDocumentationTest {
             "Colaboradores",
             "Vendas",
             "Contas de acesso",
+            "Auditoria de segurança",
             "Autenticação"),
         valores(json.valueToTree(doc.path("tags").findValuesAsText("name"))));
     var ids = new HashSet<String>();
@@ -195,6 +197,7 @@ class OpenApiDocumentationTest {
               assertFalse(op.path("description").asText().isBlank(), path);
               assertTrue(ids.add(op.path("operationId").asText()), path);
               String tag =
+                  path.contains("/auditoria-seguranca") ? "Auditoria de segurança" :
                   path.contains("/autenticacao")
                       ? "Autenticação"
                       : path.contains("/contas-acesso")
@@ -241,6 +244,7 @@ class OpenApiDocumentationTest {
             Map.entry("get /api/fornecedores", Set.of("200")),
             Map.entry("get /api/fornecedores/{id}", Set.of("200", "400", "404")),
             Map.entry("get /api/health", Set.of("200")),
+            Map.entry("get /api/auditoria-seguranca", Set.of("200", "400")),
             Map.entry("post /api/pessoas", Set.of("201", "400", "409")),
             Map.entry("get /api/pessoas/{id}", Set.of("200", "400", "404")),
             Map.entry("get /api/pessoas", Set.of("200", "400")),
@@ -283,9 +287,12 @@ class OpenApiDocumentationTest {
                                           ? Set.of("200", "400", "404") : expected.get(path));
               if (!Set.of("get /api/health", "post /api/autenticacao/login").contains(path))
                 codigos.add("401");
-              if (path.startsWith("delete ") || Set.of("post /api/contas-acesso",
+              if (path.startsWith("delete ") || Set.of("post /api/contas-acesso", "get /api/auditoria-seguranca",
                   "put /api/contas-acesso/{id}/perfis", "put /api/contas-acesso/{id}/status",
                   "put /api/pessoas/{id}/status").contains(path)) codigos.add("403");
+              if (path.startsWith("post /api/autenticacao/")
+                  || path.equals("post /api/contas-acesso") || path.startsWith("put /api/contas-acesso/"))
+                codigos.add("503");
               assertEquals(codigos, chaves(op.path("responses")), path);
               op.path("responses")
                   .fields()
@@ -588,7 +595,8 @@ class OpenApiDocumentationTest {
                                   ? "Bad Request"
                                   : code == 401
                                       ? "Unauthorized"
-                                      : code == 404 ? "Not Found" : "Conflict",
+                                      : code == 404 ? "Not Found"
+                                          : code == 503 ? "Service Unavailable" : "Conflict",
                               example.path("error").asText());
                           assertEquals(
                               Set.of("timestamp", "status", "error", "message", "path", "fields"),
@@ -650,7 +658,7 @@ class OpenApiDocumentationTest {
       var req =
           request(org.springframework.http.HttpMethod.valueOf(route[0].toUpperCase()), path)
               .contentType("application/json");
-      if (id.startsWith("pesquisar")) req.param("page", "-1");
+      if (id.startsWith("pesquisar") || id.equals("consultarAuditoriaSeguranca")) req.param("page", "-1");
       else if (id.startsWith("consultar") || id.startsWith("excluir")) {
         req =
             request(
@@ -715,7 +723,7 @@ class OpenApiDocumentationTest {
   void contratoExportadoEReproduzivelETodasAsReferenciasResolvem() throws Exception {
     var doc = documento();
     var exportado =
-        Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-16-openapi.yaml")));
+        Yaml.mapper().readTree(Files.readAllBytes(Path.of("docs/aula-17-openapi.yaml")));
     // A URL de servidor depende da porta usada na captura; o contrato não depende dela.
     for (String part : List.of("openapi", "info", "paths", "components", "tags", "externalDocs")) {
       assertEquals(doc.path(part), exportado.path(part), part);

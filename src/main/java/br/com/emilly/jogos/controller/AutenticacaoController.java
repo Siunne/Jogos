@@ -36,6 +36,7 @@ public class AutenticacaoController {
       description =
           "Público. Cria uma família após validar senha BCrypt e disponibilidade da conta e Pessoa."
               + " O JWT HS256 vale 1800 segundos e inclui sid. Use HTTPS fora do laboratório."
+              + " Tentativas de login estão sujeitas a uma política temporária por identificador."
               + " Evite enviar Bearer neste endpoint.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Token emitido", useReturnTypeSchema = true),

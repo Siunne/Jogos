@@ -411,6 +411,7 @@ class AutorizacaoTest {
         boolean publica = Set.of("/api/health", "/api/autenticacao/login",
             "/api/autenticacao/refresh", "/api/autenticacao/logout").contains(path);
         boolean administrativa = verbo.equals("delete")
+            || verbo.equals("get") && path.equals("/api/auditoria-seguranca")
             || verbo.equals("post") && path.equals("/api/contas-acesso")
             || verbo.equals("put") && Set.of("/api/contas-acesso/{id}/perfis",
                 "/api/contas-acesso/{id}/status", "/api/pessoas/{id}/status").contains(path);
@@ -439,7 +440,7 @@ class AutorizacaoTest {
         }
       }
     }
-    assertEquals(47, operacoes);
+    assertEquals(48, operacoes);
   }
   private boolean executar(CyclicBarrier barreira, Identidade ator, Runnable acao) throws Exception {
     barreira.await(5, TimeUnit.SECONDS);

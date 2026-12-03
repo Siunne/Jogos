@@ -1,5 +1,7 @@
 package br.com.emilly.jogos.security;
 
+import br.com.emilly.jogos.domain.ContaAcesso;
+import br.com.emilly.jogos.exception.FalhaVerificacaoSenhaException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Collection;
 import java.util.List;
@@ -21,7 +23,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(RefreshTokenProperties.class)
+@EnableConfigurationProperties({RefreshTokenProperties.class, ProtecaoAutenticacaoProperties.class})
 public class SecurityConfig {
   @Bean
   org.springframework.security.authentication.AuthenticationManager authenticationManager(
@@ -62,11 +64,12 @@ public class SecurityConfig {
         // A proteção de 72 bytes vale também na autenticação, evitando truncamento/erro do BCrypt.
         if (!br.com.emilly.jogos.domain.PoliticaSenha.valida(raw == null ? null : raw.toString()))
           return false;
+          if (!ContaAcesso.hashSenhaValido(encoded)) throw new FalhaVerificacaoSenhaException();
         try {
           return delegate.matches(raw, encoded);
         } catch (IllegalArgumentException hashInvalido) {
-          // Dado corrompido não deve expor hash, causa interna ou produzir erro500 no login.
-          return false;
+            // O erro pode conter detalhes do valor persistido.
+            throw new FalhaVerificacaoSenhaException();
         }
       }
 
@@ -120,6 +123,9 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/autenticacao/logout-todos")
                     .hasAnyRole("OPERADOR", "ADMINISTRADOR")
+                    .requestMatchers(HttpMethod.GET, "/api/auditoria-seguranca").hasRole("ADMINISTRADOR")
+                    .requestMatchers(HttpMethod.HEAD, "/api/auditoria-seguranca")
+                    .hasRole("ADMINISTRADOR")
                     .requestMatchers(HttpMethod.POST, "/api/contas-acesso").hasRole("ADMINISTRADOR")
                     .requestMatchers(HttpMethod.PUT, "/api/contas-acesso/*/perfis",
                         "/api/contas-acesso/*/status", "/api/pessoas/*/status").hasRole("ADMINISTRADOR")
